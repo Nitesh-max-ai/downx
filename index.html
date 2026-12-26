@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DownX - Ultra HD Media Downloader</title>
+<meta name="description" content="Download supported media in available video quality and MP3 audio.">
+<meta name="theme-color" content="#080d18">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:radial-gradient(ellipse at 50% 0%,#123454 0%,transparent 45%),#080d18;color:#fff;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 8%;border-bottom:1px solid #23344b;background:#080d18cc}
+.logo{font-size:29px;font-weight:900;color:#55d6ff;letter-spacing:-1px}
+.logo span{color:white}
+.tag{color:#9baac0;font-size:12px;letter-spacing:2px}
+main{max-width:900px;margin:75px auto;padding:20px}
+.hero{text-align:center;margin-bottom:38px}
+.hero h1{font-size:clamp(34px,6vw,52px);margin-bottom:16px;letter-spacing:-1.5px}
+.hero h1 span{color:#55d6ff}
+.hero p{color:#aab6c8;line-height:1.8;font-size:15px}
+.quality-badge{display:inline-block;margin-top:18px;padding:8px 16px;border:1px solid #327eae;background:#102c43;color:#65d9ff;border-radius:30px;font-size:12px;font-weight:bold;letter-spacing:1px}
+.panel{background:linear-gradient(145deg,#142137,#0d1728);border:1px solid #2a405c;border-radius:22px;padding:30px;box-shadow:0 20px 65px #0007}
+.inputbox{display:flex;gap:10px;background:#080f1d;border:1px solid #34445d;border-radius:13px;padding:8px}
+.inputbox:focus-within{border-color:#55d6ff;box-shadow:0 0 15px #55d6ff22}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:13px;font-size:15px}
+input::placeholder{color:#73849d}
+button{border:0;border-radius:10px;background:linear-gradient(135deg,#55d6ff,#36bce8);color:#07111d;font-weight:bold;padding:14px 22px;cursor:pointer;font-size:14px;transition:.2s}
+button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 20px #42c9f555}
+button:disabled{opacity:.55;cursor:not-allowed}
+.options{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+select{flex:1;min-width:160px;background:#0a1322;color:white;border:1px solid #34445d;border-radius:10px;padding:15px;outline:none;cursor:pointer}
+select option{background:#0a1322;color:white}
+.result{display:none;margin-top:25px;padding:20px;border:1px solid #30415b;border-radius:15px;background:#0b1423}
+.result img{display:none;width:100%;max-height:320px;object-fit:cover;border-radius:11px;margin-bottom:18px}
+.result h3{font-size:20px;line-height:1.5;overflow-wrap:anywhere;margin-bottom:8px}
+.details{color:#91a3ba;font-size:13px}
+.status{color:#55d6ff;margin-top:20px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+.small{color:#8999b0;font-size:12px;line-height:1.7;margin-top:16px}
+.spinner{display:none;width:17px;height:17px;border:2px solid #ffffff55;border-top-color:#07111d;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}
+.feature{background:#101c2d;border:1px solid #253850;border-radius:12px;padding:16px 10px;text-align:center}
+.feature strong{display:block;color:#55d6ff;font-size:16px;margin-bottom:6px}
+.feature span{color:#94a6bd;font-size:11px}
+footer{text-align:center;color:#75849b;padding:30px 15px;font-size:13px;border-top:1px solid #1b293b}
+@media(max-width:600px){
+header{padding:18px 5%}.tag{font-size:9px}
+main{margin:35px auto;padding:15px}
+.panel{padding:18px}
+.inputbox{flex-direction:column}
+.inputbox button{width:100%}
+.options{flex-direction:column}
+select{width:100%}
+.features{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">Down<span>X</span></div>
+  <div class="tag">ULTRA HD DOWNLOADER</div>
+</header>
+
+<main>
+<section class="hero">
+  <h1>Download <span>Without Limits.</span></h1>
+  <p>Fast streaming downloads for supported media links.</p>
+  <div class="quality-badge">AVAILABLE QUALITY UP TO 8K</div>
+</section>
+
+<section class="panel">
+  <div class="inputbox">
+    <input id="url" type="url" placeholder="Paste your supported media URL here..." autocomplete="url">
+    <button id="checkBtn" type="button" onclick="getInfo()">
+      <span class="spinner" id="checkSpinner"></span>
+      <span id="checkText">Check Link</span>
+    </button>
+  </div>
+
+  <div class="options">
+    <select id="mode" aria-label="Download format">
+      <option value="video">MP4 Video</option>
+      <option value="audio">MP3 Audio</option>
+    </select>
+
+    <select id="quality" aria-label="Video quality">
+      <option value="best">⭐ Best Available Quality</option>
+      <option value="4320">🚀 8K Ultra HD (4320p)</option>
+      <option value="2160">💎 4K Ultra HD (2160p)</option>
+      <option value="1440">2K QHD (1440p)</option>
+      <option value="1080">Full HD (1080p)</option>
+      <option value="720">HD (720p)</option>
+      <option value="480">480p</option>
+      <option value="360">360p</option>
+    </select>
+  </div>
+
+  <div class="result" id="result">
+    <img id="thumbnail" alt="Media thumbnail">
+    <h3 id="mediaTitle">Media information</h3>
+    <p class="details" id="mediaDetails"></p>
+    <button id="downloadBtn" type="button" onclick="downloadMedia()" style="width:100%;margin-top:20px">
+      <span class="spinner" id="downloadSpinner"></span>
+      <span id="downloadText">Download Now</span>
+    </button>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite">
+    Ready. Paste a supported media link to begin.
+  </div>
+
+  <div class="features">
+    <div class="feature"><strong>8K UHD</strong><span>4320p when available</span></div>
+    <div class="feature"><strong>4K UHD</strong><span>2160p when available</span></div>
+    <div class="feature"><strong>MP3 / MP4</strong><span>Audio and video</span></div>
+  </div>
+
+  <p class="small">
+    Only download media you own or have permission to download.
+    Actual quality and format depend on the source and platform.
+  </p>
+</section>
+</main>
+
+<footer>© 2026 DownX. Use responsibly.</footer>
+
+<script>
+let currentUrl = "";
+let currentInfo = null;
+let isChecking = false;
+let isDownloading = false;
+
+const $ = id => document.getElementById(id);
+
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+function setLoading(button, spinner, text, loading, normal, busy) {
+  $(button).disabled = loading;
+  $(spinner).style.display = loading ? "inline-block" : "none";
+  $(text).textContent = loading ? busy : normal;
+}
+
+function formatDuration(seconds) {
+  if (!seconds) return "";
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  return hours > 0
+    ? `${hours}h ${minutes}m ${secs}s`
+    : `${minutes}m ${secs}s`;
+}
+
+async function getInfo() {
+  if (isChecking || isDownloading) return;
+
+  const url = $("url").value.trim();
+
+  if (!url) {
+    setStatus("Please paste a link first.");
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
+  } catch {
+    setStatus("Please enter a valid URL.");
+    return;
+  }
+
+  isChecking = true;
+  currentUrl = url;
+  currentInfo = null;
+  $("result").style.display = "none";
+
+  setLoading("checkBtn", "checkSpinner", "checkText", true, "Check Link", "Checking...");
+  setStatus("Checking supported media link...");
+
+  try {
+    const response = await fetch("/api/info", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({url})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.error || "Could not read this link.");
+
+    currentInfo = data;
+    $("mediaTitle").textContent = data.title || "Media found";
+    $("mediaDetails").textContent = data.duration
+      ? "Duration: " + formatDuration(data.duration)
+      : "Media information loaded";
+
+    const image = $("thumbnail");
+    image.style.display = "none";
+    image.removeAttribute("src");
+
+    if (data.thumbnail) {
+      image.onload = () => image.style.display = "block";
+      image.onerror = () => image.style.display = "none";
+      image.src = data.thumbnail;
+    }
+
+    $("result").style.display = "block";
+    setStatus("Link checked successfully. Choose your quality.");
+
+  } catch (error) {
+    setStatus("Error: " + error.message);
+  } finally {
+    isChecking = false;
+    setLoading("checkBtn", "checkSpinner", "checkText", false, "Check Link", "Checking...");
+  }
+}
+
+function downloadMedia() {
+  if (isDownloading || isChecking) return;
+
+  if (!currentUrl || !currentInfo) {
+    setStatus("Please check a link first.");
+    return;
+  }
+
+  const mode = $("mode").value;
+  const quality = $("quality").value;
+
+  const params = new URLSearchParams({
+    url: currentUrl,
+    mode,
+    quality
+  });
+
+  const downloadUrl = "/api/download?" + params.toString();
+
+  isDownloading = true;
+  setLoading("downloadBtn", "downloadSpinner", "downloadText", true, "Download Now", "Starting...");
+
+  setStatus("Starting direct download. Your browser should begin receiving the file shortly.");
+
+  // Native browser download: no response.blob() buffering
+  const link = document.createElement("a");
+  link.href = downloadUrl;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => {
+    isDownloading = false;
+    setLoading("downloadBtn", "downloadSpinner", "downloadText", false, "Download Now", "Starting...");
+    setStatus("Download request sent. Check your browser downloads.");
+  }, 3000);
+}
+
+$("url").addEventListener("keydown", event => {
+  if (event.key === "Enter") getInfo();
+});
+
+$("url").addEventListener("input", () => {
+  if ($("url").value.trim() !== currentUrl) {
+    currentInfo = null;
+    $("result").style.display = "none";
+  }
+});
+</script>
+</body>
+</html>
